@@ -82,6 +82,8 @@ a{color:var(--link)}
 .locked header{grid-template-columns:minmax(0,1fr)}.locked header img,.locked #hint{display:none}.locked h1{font-size:26px;margin:0}.locked .tools{margin-top:8px}.locked h2{margin:.8em 0 .2em}
 .locked main{padding-top:calc(10px + env(safe-area-inset-top,0px))}.locked .row{scroll-margin-top:max(56px,calc(env(safe-area-inset-top,0px) + 10px))}.locked .pose{min-height:34px}.locked .full p{margin:.1em 0}
 .locked .biz{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:6px 0}.locked .biz .st{grid-area:1/2/span 3/3;align-self:center}.locked .biz :is(select,.bn,.rest){grid-column:1}.locked .biz select{min-height:0;padding:0 2px;font-size:max(14px,.8em)}.locked .biz textarea{min-height:0;padding-block:1px}
+.k-ann,.k-ann *{touch-action:pan-y}.k-ann{position:relative}
+.k-ann.swiping::after{content:"Delete";position:absolute;inset:0 auto 0 100%;width:100%;padding-left:18px;display:flex;align-items:center;background:var(--soft);color:var(--bg);font-weight:700}.k-ann.swiping.going::after{background:var(--warn)}
 .star{width:44px;border:0;padding:0;align-self:start;font-size:26px;line-height:1;color:var(--soft)}.star[aria-pressed=true]{color:var(--link)}
 .line:has(textarea:placeholder-shown){--edge:transparent}.line:has(textarea:placeholder-shown) :is(.tick,.star,.arr){visibility:hidden}
 .ruled{border-bottom:1px solid var(--soft)}
@@ -443,11 +445,11 @@ function render(){
   drawSettings();const p=S.date&&prog();$('lock').hidden=!p;
   if(!p){$('sub').textContent=loaded?'No programs yet':'Loading the program…';$('app').innerHTML=loaded?'<div class="note">'+(WEB?(/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<p><b>First, add this to your Home Screen.</b> Tap Share, then Add to Home Screen, and open it from there. Programs you add in Safari don’t carry over.</p>':'')+'<p>Copy the program from Duet’s weekly message, then paste it here. It stays on this device.</p>'+loader()+'<p>You can also start one by hand.</p>':'<p>Each week’s bulletin appears here after it is imported. You can also start one by hand.</p>')+'<div class="acts"><button class="main" data-act="blank">Start a blank program</button></div></div>':'';tick();return}
   const l=live(),cur=current(p,l)?.id,y=scrollY;near=turn(p,l);
-  $('sub').innerHTML=`${esc(p.ward||'')}<br>${p.fast?'Fast Sunday, ':''}${esc(long(S.date))}${p.theme?`<br><em>“${esc(p.theme)}”</em>`:''}`;
+  $('sub').innerHTML=`${esc(p.ward||'')}<br>${p.fast?'Fast Sunday, ':''}${esc(long(S.date))}`;
   let h='';
   if(own(l)&&S.programs[S.date])h+='<div class="note"><p>The bulletin for this Sunday has arrived. You’re seeing your own copy.</p><div class="acts"><button class="main" data-act="useimport">Switch to the bulletin</button></div></div>';
   h+='<h2>Announcements &amp; Events</h2>'+(k&&(!cur||cur[0]==='o'&&Object.keys(l.done||{}).length)?'':pose('meta/',p,true,'up')+script('meta/',[greeting(p)],p));
-  const H=heard(p,l).filter(i=>i.read||!k);if(H.length&&!locked())h+='<p class="small">Tap a star to move that announcement to the top.</p>';
+  const H=heard(p,l).filter(i=>i.read||!k);if(H.length&&!locked())h+='<p class="small">Tap a star to move that announcement to the top. Swipe left to delete it.</p>';
   for(const i of H){if(i.x){h+=ownLine(i.x,l,cur);continue}
     const a=i.a,k=`announcements/${a.id}/`,o=!!S.open[i.id];
     h+=row(i.id,l,cur,'wide k-ann'+shut(i.id,i.id,!i.read),T(k+'title',a.title||'','Title','b'),beside(i),
@@ -551,6 +553,16 @@ addEventListener('input',e=>{const t=e.target;if(t.matches?.('.imp')){if(parse(t
 addEventListener('focusout',e=>{if(field(e.target)&&before?.[2]===e.target){if(before[1]!==e.target.value)mark(before[0]);before=null}settleSoon()});
 addEventListener('keydown',e=>{const t=e.target;if(!field(t)||e.key!=='Enter'||e.isComposing||!t.hasAttribute('data-one'))return;e.preventDefault();
   if(t.closest('.line')&&t.value.trim()){typed().at(-1).focus();return}t.blur()});
+/* swipe an announcement left to delete it, never while conducting. Undo brings it back */
+let sw=null;
+const letGo=()=>{if(sw?.on){const e=sw.e;e.style.transition='transform .2s';e.style.transform='';setTimeout(()=>{e.style.transition='';if(sw?.e!==e)e.classList.remove('swiping','going')},220)}sw=null};
+addEventListener('touchstart',e=>{letGo();const w=e.target.closest?.('.k-ann');if(!w||locked()||S.arrange||e.touches.length>1||w.contains(document.activeElement)||w.matches('.line:has(:placeholder-shown)'))return;
+  sw={e:w,x:e.touches[0].clientX,y:e.touches[0].clientY,d:0,on:false}},{passive:true});
+addEventListener('touchmove',e=>{if(!sw)return;if(e.touches.length>1){letGo();return}const d=e.touches[0].clientX-sw.x,v=Math.abs(e.touches[0].clientY-sw.y);
+  if(!sw.on){if(v>10||d>10){sw=null;return}if(d>-10)return;sw.on=true;sw.e.classList.add('swiping')}
+  if(e.cancelable)e.preventDefault();sw.d=Math.min(0,d);sw.e.style.transform=`translateX(${sw.d}px)`;sw.e.classList.toggle('going',-sw.d>sw.e.offsetWidth*.35)},{passive:false});
+addEventListener('touchend',()=>{if(sw?.on&&-sw.d>sw.e.offsetWidth*.35){const id=sw.e.id.slice(2);sw=null;ACT.remove({c:'said',id});draw()}else letGo()});
+addEventListener('touchcancel',letGo);
 let soon=0;const settleSoon=()=>{clearTimeout(soon);soon=setTimeout(()=>{if(wait)render()},120)};
 addEventListener('pointerdown',()=>{down=true},true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{down=false;settleSoon()},true);
 addEventListener('change',e=>{const t=e.target;
