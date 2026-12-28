@@ -138,8 +138,8 @@ let db=null,ready=false,pending=new Set(),saving=false,toastT=0,saveT=0,wait=fal
    so a later import updates everything except what was changed by hand. */
 const LS='sacrament-program-1',WEB=!window.claude; // WEB: opened on its own site, where this device holds the only copy
 let unsaved=false;
-const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({programs:S.programs,live:S.live,settings:S.settings,size:S.size,lock:S.lock,backup:S.backup,theme:S.theme}));unsaved=false}catch{unsaved=true}};
-try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c)for(const k of['programs','live','settings','size','lock','backup','theme'])if(c[k])S[k]=c[k]}catch{}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({programs:S.programs,live:S.live,settings:S.settings,size:S.size,lock:S.lock,backup:S.backup,theme:S.theme,link:S.link,got:S.got}));unsaved=false}catch{unsaved=true}};
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c)for(const k of['programs','live','settings','size','lock','backup','theme','link','got'])if(c[k])S[k]=c[k]}catch{}
 const THEMES={'':'Match my device',light:'Light',sepia:'Sepia',gray:'Gray',dark:'Dark',black:'Black',contrast:'High contrast'};
 function look(){ // kept on each device, like the text size
   const e=document.documentElement;if(THEMES[S.theme]&&S.theme)e.dataset.look=S.theme;else delete e.dataset.look;
@@ -191,7 +191,7 @@ async function flush(){
   try{await db.doc(path).set(clone(path==='settings/main'?S.settings:S.live[path.slice(5)]))}
   catch{pending.add(path);setTimeout(flush,15000);saving=false;status();return}
   saving=false;status();if(pending.size)flush()}
-function status(){$('status').textContent=!loaded?'':WEB?unsaved?'This device couldn’t save your last change. Save a backup from Settings now.':'':!db?'Not connected. Showing the copy saved on this device.':pending.size&&!saving?'Your latest changes are saved on this device and will sync when the connection returns.':''}
+function status(){$('status').textContent=!loaded?'':WEB?unsaved?'This device couldn’t save your last change. Save a backup from Settings now.':waiting?'A newer program is waiting. Unlock the text to get it.':S.link&&S.got&&Date.now()-S.got>8*864e5?`The weekly program hasn’t been checked since ${when(S.got)}.`:'':!db?'Not connected. Showing the copy saved on this device.':pending.size&&!saving?'Your latest changes are saved on this device and will sync when the connection returns.':''}
 addEventListener('online',flush);
 
 /* ---- the web app: programs come in as pasted text or a file, and backups go out as a file ---- */
@@ -203,7 +203,26 @@ function absorb(o){ // newer copies win, so nothing typed here is lost to an old
   for(const[d,l]of Object.entries(isObj(o.live)?o.live:{}))if(isDate(d)&&isObj(l)&&(+l.at||0)>(S.live[d]?.at||0)){S.live[d]=l;n++}
   if(isObj(o.settings)&&(+o.settings.at||0)>(S.settings.at||0)){S.settings={...S.settings,...o.settings};n++}
   return n}
+/* The weekly link is a private address that hands over the program in the owner's Google Sheet. It stays on this device: never in a backup, never in this file. */
+const LINK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/;
+const when=t=>new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let asking=false,asked=0,waiting=false,trouble='';
+function fromLink(o){ // → [message, whether anything changed]
+  const{date,...p}=o,had=S.programs[date];waiting=false;
+  if(!isDate(date||'')||!list(p.order).length)return['The sheet doesn’t have a program in it yet.'];
+  if(had&&(JSON.stringify(had)===JSON.stringify(p)||String(had.importedAt||'')>String(p.importedAt||'')))return['You have the latest program.'];
+  if(had&&S.lock===date){waiting=true;return['A newer program is waiting. Unlock the text to get it.']} // nothing changes while it is being read from
+  S.programs[date]=p;if(!S.date||S.date<iso(new Date())){S.date=date;S.open={}}
+  return[`${had?'Updated':'Added'} ${day(date).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.${had&&S.live[date]?' Your changes are still here.':''}`,true]}
+async function check(tapped){
+  if(!WEB||!S.link||asking||(!tapped&&Date.now()-asked<3e5))return;
+  asking=true;asked=Date.now();let m,changed;
+  try{const a=await fetch(S.link,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)}),o=a.ok&&parse(await a.text());if(!o)throw 0;[m,changed]=fromLink(o);S.got=Date.now();trouble=''}
+  catch{asked=0;trouble=m='Couldn’t reach the weekly program just now. Your saved copy is still here.'}
+  asking=false;keep();status();render();if(tapped||changed)toast(unsaved?'This device couldn’t save the program.':m,'')}
+addEventListener('online',()=>check());
 function bringIn(text){ // → what to tell the person
+  if(LINK.test(String(text).trim())){S.link=String(text).trim();S.got=0;keep();setTimeout(()=>check(true));return'Connected. Getting the program…'}
   const o=parse(text);if(!o)return'That doesn’t look like a program. Copy the whole block from Duet and try again.';
   if(isObj(o.programs)||isObj(o.live)){const n=absorb(o);past=[];keep();status();return unsaved?'This device is out of room, so the backup wasn’t saved.':n?'Backup restored.':'Everything in that backup is already here.'}
   const{date,...p}=o;if(!isDate(date||''))return'That program has no Sunday date, so it wasn’t added.';
@@ -212,8 +231,8 @@ function bringIn(text){ // → what to tell the person
   S.programs[date]=p;S.date=date;S.open={};keep();status();
   if(unsaved)return'This device couldn’t save the program.';
   return`${had?'Updated':'Added'} ${day(date).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.${had&&S.live[date]?' Your changes are still here.':''}`}
-const loader=()=>!WEB?'':`<div class="acts"><button class="main" data-act="paste">Paste this week’s program</button><label class="pick">Choose a file<input type="file" data-file accept=".json,.txt,application/json,text/plain"></label></div><textarea class="imp" rows="1" aria-label="Paste a program or backup here" placeholder="Or paste it here"></textarea>`;
-addEventListener('storage',e=>{if(!WEB||e.key!==LS||!e.newValue)return;const o=parse(e.newValue);if(o&&absorb(o))render()}); // the same app open twice
+const loader=()=>!WEB?'':`<div class="acts"><button class="main" data-act="paste">Paste this week’s program</button><label class="pick">Choose a file<input type="file" data-file accept=".json,.txt,application/json,text/plain"></label></div><textarea class="imp" rows="1" aria-label="Paste a program or backup here" placeholder="Or paste it here"></textarea>`+(S.link?`<p class="small">New programs come in by themselves when you open the app. ${trouble||(S.got?`Last checked: ${when(S.got)}.`:'')}</p><div class="acts"><button data-act="check">Check now</button><button data-act="unlink">Remove the weekly link</button></div>`:'<p class="small">To have new programs come in by themselves, paste your weekly link here once.</p>');
+addEventListener('storage',e=>{if(!WEB||e.key!==LS||!e.newValue)return;const o=parse(e.newValue);if(o){S.link=o.link;S.got=o.got;if(absorb(o))render()}}); // the same app open twice
 
 /* ---- wording ---- */
 const name=v=>{v=String(v??'').trim();return !v||/by invitation|^tb[ad]$/i.test(v)?'':v.replace(/\bSis\.?\s/,'Sister ').replace(/\bBro\.?\s/,'Brother ')};
@@ -442,6 +461,8 @@ const saveSettings=()=>{S.settings.at=Date.now();keep();pending.add('settings/ma
 let lastWords=null;
 const ACT={
   async paste(){let t='';try{t=await navigator.clipboard.readText()}catch{toast('Tap the box below the button and paste there.','');return}toast(bringIn(t),'');draw()},
+  check(){check(true)},
+  unlink(){S.link=S.got=undefined;waiting=false;trouble='';keep();status();toast('Link removed. Programs already here stay.','')},
   async backup(){const f=new File([JSON.stringify({savedAt:new Date().toISOString(),programs:S.programs,live:S.live,settings:S.settings})],`sacrament-program-backup-${iso(new Date())}.json`,{type:'application/json'});
     try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
     catch(e){if(e.name!=='AbortError')toast('The backup couldn’t be saved.','');return}
@@ -456,7 +477,7 @@ const ACT={
   report(){const t=[`Business, ${long(S.date)}`,...report(prog(),live()).map(x=>`${x[0]}: ${x[1]}`)].join('\n');const old=()=>{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();return ok},done=ok=>toast(ok?'Copied.':'Couldn’t copy. Select the list and copy it by hand.','');
     if(old())done(true);else Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>done(true),()=>done(false))},
   lock(){const e=scrollY>200&&[...document.querySelectorAll('#app .row')].find(x=>x.getBoundingClientRect().bottom>innerHeight*.4),top=e&&e.getBoundingClientRect().top;
-    S.lock=locked()?null:S.date;S.arrange=false;$('settings').hidden=true;$('setbtn').setAttribute('aria-expanded',false);$('toast').hidden=true;keep();
+    S.lock=locked()?null:S.date;if(waiting&&!S.lock)setTimeout(()=>check(true));S.arrange=false;$('settings').hidden=true;$('setbtn').setAttribute('aria-expanded',false);$('toast').hidden=true;keep();
     if(e)queueMicrotask(()=>{const n=document.getElementById(e.id);if(n)scrollBy({top:n.getBoundingClientRect().top-top,behavior:'instant'})})},
   pose(d){act(l=>{if(l.set[d.k])delete l.set[d.k];else l.set[d.k]={v:'off',was:''}})},
   open(d){S.open[d.id]=!S.open[d.id]},
@@ -514,8 +535,8 @@ async function connect(){
   db.doc('settings/main').onSnapshot(d=>{const v=d.exists&&d.data();if(v&&(v.at||0)>=(S.settings.at||0)){S.settings={...S.settings,...clone(v)};keep();render()}else if((S.settings.at||0)>(v?.at||0)&&!d.metadata?.fromCache){pending.add('settings/main');flush()}},()=>{});
 }
 let lock;const awake=async()=>{try{if(document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();awake();tick()});
-function start(d){d=d||{};if(d.date)S.date=d.date;if(d.open)S.open=d.open;if(d.arrange)S.arrange=true;window.claude?.hot?.snapshot?.(()=>({date:S.date,open:S.open,arrange:S.arrange}));render();connect();awake();setInterval(tick,5000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else check();awake();tick()});
+function start(d){d=d||{};if(d.date)S.date=d.date;if(d.open)S.open=d.open;if(d.arrange)S.arrange=true;window.claude?.hot?.snapshot?.(()=>({date:S.date,open:S.open,arrange:S.arrange}));render();connect();check();awake();setInterval(tick,5000)}
 if(WEB){navigator.storage?.persist?.().catch(()=>{});if(isSecureContext)navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
