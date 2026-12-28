@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#11181b" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="Program">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Sacrament meeting program</title>
+<meta name="claude:search" content="An interactive sacrament meeting program for the person conducting. Announcements come first, then the order of service in bulletin format. Type straight into any line, follow the suggested wording and the stand and be seated tags, confirm ward and stake business, plan minutes for each speaker, check items off, and watch the time left. Lock the text so a stray tap changes nothing. White page, serif type, colored edges, dark bar along the bottom. Also: ward bulletin, conducting sheet, pulpit script.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11181b);--ink:light-dark(#141414,#f3efe6);--soft:light-dark(#5a5a5a,#b3b4ae);--line:light-dark(#d9d9d9,#334046);--now:light-dark(#fff0c4,#3a3318);--deep:light-dark(#214a5a,#0a2a36);--link:light-dark(#1d5a72,#8fcbe2);--warn:light-dark(#9c2f12,#ffb199);--field:light-dark(#e9f3f7,#1d2f37);--fs:19px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* themes picked in Settings; without one the page follows the device */
+:root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
+:root[data-look=sepia]{color-scheme:light;--bg:#f6ecd9;--ink:#35281a;--soft:#6a573f;--line:#d8c6a3;--now:#f3d99a;--deep:#5a4028;--link:#75400f;--warn:#97290d;--field:#ecdcbc}
+:root[data-look=gray]{color-scheme:light;--bg:#e4e6e7;--ink:#1a1d1f;--soft:#4a5054;--line:#bfc4c7;--now:#f5e3ad;--deep:#3a444b;--link:#174e68;--warn:#8a260d;--field:#d3dbe0}
+:root[data-look=black]{color-scheme:dark;--bg:#000000;--ink:#ddd5c8;--soft:#aaa294;--line:#35322d;--now:#33290f;--deep:#3a2f20;--link:#dfb981;--warn:#ffa58a;--field:#1d1a15}
+:root[data-look=contrast]{color-scheme:light;--bg:#ffffff;--ink:#000000;--soft:#333333;--line:#6b6b6b;--now:#ffe97a;--deep:#000000;--link:#0033a0;--warn:#a30000;--field:#e6f0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.4 Tinos,"Times New Roman",Times,serif;overflow-x:clip;padding-bottom:130px}
+main{max-width:820px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+header{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+header img{width:clamp(84px,20vw,140px);display:block}
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0 0 6px}
+h2{font-size:1.4em;line-height:1.15;text-align:center;margin:1.7em 0 .4em}
+h3{font-size:1.1em;margin:1.1em 0 .2em}h4{font-size:1em;margin:.9em 0 .1em}
+p{margin:.3em 0}
+button,select,input{font:inherit;font-size:max(16px,.85em);color:inherit;min-height:44px;background:none;border:1px solid var(--line);border-radius:6px;padding:4px 14px}
+button,select{cursor:pointer}option{background:var(--bg)}
+/* Safari on iPhone keeps its own dropdowns short and its time boxes wide, so both are drawn here */
+select{appearance:none;-webkit-appearance:none;padding-right:32px;background:no-repeat right 11px center/10px 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6l4-4 4 4M1 10l4 4 4-4'/%3E%3C/svg%3E")}
+input[type=time]{appearance:none;-webkit-appearance:none;max-width:100%}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid transparent;border-radius:0;padding:5px 2px 4px;margin:0;resize:none;overflow:hidden;min-height:38px}
+textarea::placeholder{color:var(--soft);opacity:1;font-style:italic;font-weight:400}
+textarea:hover{border-bottom-color:var(--soft)}
+textarea:focus{outline:0;background:var(--field);border-bottom-color:var(--link);box-shadow:0 1px 0 var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+a{color:var(--link)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools [aria-pressed=true]{background:var(--deep);color:#fff}
+.small{font-size:max(14px,.8em);color:var(--soft)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;border-bottom:1px solid var(--line);padding:4px 0;scroll-margin:90px 0 160px}
+.row.now{background:var(--now)}
+.row.now button:not(.tick,.main,.pose),.row.now select{border-color:var(--soft)}
+.tick{border:0;padding:0;display:grid;place-items:center;border-radius:0;width:44px;align-self:start}
+.tick i{width:26px;height:26px;border:2px solid var(--soft);border-radius:50%;display:grid;place-items:center;font:700 16px/1 sans-serif;color:transparent}
+.done .tick i{background:var(--deep);border-color:var(--deep);color:#fff}
+.done .fs,.done textarea.say{color:var(--soft)}
+.arr{display:flex;align-self:start}.arr button{width:44px;padding:0;margin-left:2px}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:0 10px;align-items:start}
+.b{font-weight:700}.t{font-style:italic;text-align:center}.v{text-align:right}
+.mid .fs,.wide .fs{grid-template-columns:minmax(0,1fr)}.mid .b{text-align:center;font-size:1.08em}
+.lead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start}.lead b{padding:5px 2px}
+.full{grid-column:2/-1;padding-right:8px}
+.by{grid-column:1/-1;text-align:right;color:var(--soft);font-size:max(14px,.8em);padding-right:2px}.by.over{color:var(--warn);font-weight:700}
+.say,textarea.say{font-size:1.1em;line-height:1.45}
+.cue{color:var(--warn);font-style:italic}
+.pose{border:0;padding:0;display:flex;align-items:center;min-height:44px}.pose i{font-style:normal;font-weight:700;font-size:max(14px,.78em);line-height:1.2;border:2px solid var(--deep);border-radius:99px;padding:3px 12px}
+.pose.up i{background:var(--deep);color:#fff}.pose.down i{border-color:var(--soft)}
+.pose[aria-pressed=false] i{background:none;border:2px dashed var(--soft);color:var(--soft);text-decoration:line-through;font-weight:400}
+.locked :is(#undo,#arrange,#setbtn,#settings,.arr,.typing,[data-act=aloud],[data-act=settle],[data-act=take],[data-act=add],[data-act=addbiz],[data-act=useimport]){display:none}
+.locked textarea{cursor:default}.locked textarea:is(:hover,:focus){background:none;border-bottom-color:transparent;box-shadow:none}
+.locked textarea:placeholder-shown:not(.inv){visibility:hidden}.locked textarea:is(.say,.ruled):placeholder-shown{display:none}
+.locked select[data-sel]{background:none;border-color:transparent;padding-left:2px;opacity:1;color:inherit}
+.mins{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:6px;color:var(--soft);font-size:max(14px,.8em)}.mins textarea{width:3.4em;text-align:right;font-size:max(16px,1em)}
+.locked .mins:has(:placeholder-shown){display:none}
+.row{border-inline-start:4px solid var(--edge,transparent)}.k-ann{--edge:light-dark(#c99a2e,#b98d2f)}.k-hymn{--edge:light-dark(#4d86a8,#5f9dc0)}.k-biz{--edge:light-dark(#5d8a4a,#7aab64)}.k-sac{--edge:light-dark(#8a2f3d,#c25a6a)}.k-talk{--edge:light-dark(#7a5c9e,#a188c4)}
+#plan{margin-top:12px}#plan p{margin:0}#plan .tight{color:var(--warn);font-weight:700}#plan ul,.said{margin:6px 0;padding:0;list-style:none}#plan li button{width:100%;text-align:start;border-width:0 0 1px;border-radius:0;padding-inline:2px}
+.locked :is(#plan,.carry,[data-add],[data-act=weekly]){display:none}
+.carry{border-top:1px solid var(--line);padding:8px 0}.mine{margin-top:1.7em}
+#prog{position:absolute;inset:0 0 auto 0;height:5px;background:#ffffff33}#prog i{display:block;height:100%;width:0;background:#f0c65a}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.acts a{display:inline-flex;align-items:center;min-height:44px}
+.lines{margin-top:6px}.lines .row{padding:0;border-bottom-color:var(--soft)}.lines .row textarea,.ruled{border-bottom:0;min-height:46px;padding-top:11px}
+.ruled{border-bottom:1px solid var(--soft)}
+.biz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
+.biz select{padding:4px 28px 4px 8px;background-position:right 8px center}.biz .bn{font-weight:700}.biz .rest{grid-column:2/-1}.biz .st{display:flex;gap:6px}
+.held .bn{text-decoration:line-through}
+.prayer{font-size:1.14em;line-height:1.55;margin:.2em 0 .5em}
+.main{background:var(--deep);color:#fff;border-color:var(--deep)}
+.note{border:1px solid var(--line);padding:12px 14px;margin-top:16px}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}form label{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-size:max(15px,.85em)}form input{width:100%}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--deep);color:#fff;padding:10px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:2}
+#bar>div{max-width:820px;margin:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+#left{font-size:26px;font-weight:700;line-height:1.05;white-space:nowrap}#left small,#cur small{display:block;font-size:14px;font-weight:400}
+#cur{font-size:18px;line-height:1.2;overflow-wrap:anywhere;max-height:3.8em;overflow:hidden}
+#go{background:#fff;color:#15323d;border:0;font-weight:700;font-size:20px;min-height:56px;padding:4px 22px}#go:disabled{opacity:.45}
+#toast{position:fixed;left:16px;right:16px;bottom:110px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:3}#toast[hidden]{display:none}
+.imp{border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0}.pick{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:4px 14px;font-size:max(16px,.85em);cursor:pointer;position:relative}.pick input{position:absolute;inset:0;opacity:0;width:100%}.pick:focus-within{outline:3px solid var(--link);outline-offset:2px}
+@media(max-width:600px){main{padding-inline:12px}.fs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t{grid-row:2;grid-column:1/-1;text-align:left}.full{grid-column:1/-1;padding:0 8px 0 12px}.biz{grid-template-columns:minmax(0,1fr) auto}.biz>select{justify-self:start}.biz .st{grid-row:1;grid-column:2}.biz .bn,.biz .rest{grid-column:1/-1}#left{font-size:21px}#cur{font-size:16px}#bar>div{gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><img alt="Painting of Jesus Christ from the ward bulletin cover" src="data:image/jpeg;base64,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"><div><h1>Sacrament Meeting</h1><div id="sub">Loading the program…</div></div></header>
+<div class="tools">
+<select id="date" aria-label="Choose a Sunday"></select>
+<button data-act="lock" id="lock" aria-pressed="false">Lock text</button>
+<button data-act="undo" id="undo" disabled>Undo</button>
+<button data-act="arrange" id="arrange" aria-pressed="false">Rearrange</button>
+<button data-act="size" data-d="-1" aria-label="Smaller text">A−</button><button data-act="size" data-d="1" aria-label="Larger text">A+</button>
+<button data-act="settings" aria-expanded="false" id="setbtn">Settings</button>
+</div>
+<p class="small" id="hint">Tap any text to change it.</p>
+<p class="small" id="status" role="status"></p>
+<div id="settings" class="note" hidden></div>
+<div id="plan"></div>
+<div id="app"></div>
+</main>
+<div id="bar"><span id="prog" aria-hidden="true"><i></i></span><div><div id="left"></div><div id="cur" aria-live="polite"></div><button id="go" data-act="next">Done</button></div></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=id=>document.getElementById(id),clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f'’‘]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const long=s=>day(s).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const KINDS={speaker:'Speaker',hymn:'Hymn',music:'Musical Number',other:'Other'};
+const CENTER=['business','stake','sacrament','testimonies','program'],COLS=['announcements','business','stakeBusiness','order'];
+/* Wording of the two prayers: Doctrine and Covenants 20:77 and 79, with "water" as the Church directs. Never reword. */
+const BREAD='O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, to bless and sanctify this bread to the souls of all those who partake of it, that they may eat in remembrance of the body of thy Son, and witness unto thee, O God, the Eternal Father, that they are willing to take upon them the name of thy Son, and always remember him and keep his commandments which he has given them; that they may always have his Spirit to be with them. Amen.';
+const WATER='O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, to bless and sanctify this water to the souls of all those who drink of it, that they may do it in remembrance of the blood of thy Son, which was shed for them; that they may witness unto thee, O God, the Eternal Father, that they do always remember him, that they may have his Spirit to be with them. Amen.';
+/* kinds of business: name on the page, what the second line is for, heading in the clerk's list */
+const DEEDS={release:['Release','Calling','Released'],sustain:['Sustain','Calling','Sustained'],ordain:['Ordain','Office, like deacon','Sustained to be ordained'],welcome:['New member','A few words, like “who just moved here”','Welcomed as new members'],baptized:['Child baptized','','Recognized as baptized and confirmed'],bless:['Baby blessing','Who will give the blessing','Named and blessed'],confirm:['Confirmation','Who will give it','Confirmed'],note:['Note','','']};
+const PRAY='https://www.churchofjesuschrist.org/study/scriptures/sacrament/';
+const S={programs:{},live:{},settings:{start:'10:00',minutes:60,reserve:6},date:null,open:{},arrange:false,size:19,lock:null};
+let db=null,ready=false,pending=new Set(),saving=false,toastT=0,saveT=0,wait=false,down=false,loaded=false,past=[],before=null;
+
+/* ---- stored data ----
+   programs/<date> is the import and is never written here. live/<date> holds what the person did:
+   set {"order/<id>/<field>":{v,was}}, add, gone, sort, lines, notes, done, biz. The page lays it over the import,
+   so a later import updates everything except what was changed by hand. */
+const LS='sacrament-program-1',WEB=!window.claude; // WEB: opened on its own site, where this device holds the only copy
+let unsaved=false;
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({programs:S.programs,live:S.live,settings:S.settings,size:S.size,lock:S.lock,backup:S.backup,theme:S.theme}));unsaved=false}catch{unsaved=true}};
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c)for(const k of['programs','live','settings','size','lock','backup','theme'])if(c[k])S[k]=c[k]}catch{}
+const THEMES={'':'Match my device',light:'Light',sepia:'Sepia',gray:'Gray',dark:'Dark',black:'Black',contrast:'High contrast'};
+function look(){ // kept on each device, like the text size
+  const e=document.documentElement;if(THEMES[S.theme]&&S.theme)e.dataset.look=S.theme;else delete e.dataset.look;
+  for(const m of document.querySelectorAll('meta[name=theme-color]')){m.dataset.own??=m.content;m.content=e.dataset.look?getComputedStyle(document.body).backgroundColor:m.dataset.own}}
+look();
+const list=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+function norm(p){ // tolerate missing ids and fields from an import
+  p=clone(p||{});p.leaders=list(p.leaders);
+  for(const k of COLS){p[k]=list(p[k]);const seen={};for(const x of p[k]){const id=String(x.id||slug([x.kind,x.action,x.label,x.title,x.name,x.calling,x.value].filter(Boolean).join(' '))||k);seen[id]=(seen[id]||0)+1;x.id=seen[id]>1?id+'-'+seen[id]:id}}
+  if(!p.order.some(x=>x.kind==='stake')){const i=p.order.findIndex(x=>x.kind==='business');p.order.splice(i<0?0:i+1,0,{id:'stake-business',kind:'stake',label:'Stake Business',title:'',value:p.stakeLeader||''})}
+  if(p.leaders.length&&!p.leaders.some(x=>/visit/i.test(x.role)))p.leaders.push({role:'Visiting',name:''});
+  return p}
+const live=()=>S.live[S.date]||{},locked=()=>!!S.date&&S.lock===S.date;
+const own=(l,d=S.date)=>l.program&&!(l.useImport&&S.programs[d]); // started by hand, or saved by the first version of this page
+const same=b=>b.action+'|'+String(b.name||'').trim().toLowerCase();
+function compose(l,d=S.date){
+  const base=own(l,d)?l.program:S.programs[d];if(!base)return null;
+  const p=norm(base);
+  for(const c of COLS){
+    const from=p[c],all=[...from,...(l.add?.[c]||[]).filter(x=>!x.from||!from.some(y=>same(y)===same(x))).map(clone)].filter(x=>!l.gone?.[c+'/'+x.id]),s=l.sort?.[c];
+    if(!s){p[c]=all;continue}
+    const out=s.map(id=>all.find(x=>x.id===id)).filter(Boolean);
+    all.forEach((x,i)=>{if(!s.includes(x.id)){const prev=all.slice(0,i).reverse().find(y=>out.includes(y));out.splice(prev?out.indexOf(prev)+1:0,0,x)}});p[c]=out}
+  return p}
+function held(){ // business put on hold on an earlier Sunday that hasn't come up since
+  const out=[],seen=new Set(),off=new Set(),from=day(S.date)-60*864e5;
+  for(const d of[...new Set([...Object.keys(S.programs),...Object.keys(S.live)])].filter(d=>d<=S.date&&+day(d)>=from).sort().reverse()){
+    const p=prog(d),l=S.live[d]||{};if(!p)continue;
+    for(const c of['business','stakeBusiness'])for(const b of p[c]){const tag=d+'/'+b.id;if(d!==S.date&&b.action!=='note'&&b.name&&l.biz?.[b.id]==='hold'&&!seen.has(same(b))&&!off.has(tag))out.push({c,d,tag,b})}
+    for(const c of['business','stakeBusiness'])for(const b of p[c])seen.add(same(b));for(const t in l.heldOff||{})off.add(t)}
+  return out}
+const cut=k=>{const a=k.indexOf('/'),z=k.lastIndexOf('/');return a===z?[k.slice(0,a),'',k.slice(a+1)]:[k.slice(0,a),k.slice(a+1,z),k.slice(z+1)]};
+const spot=(p,k)=>{const[c,id]=cut(k);return c==='meta'?p:c==='leaders'?p.leaders.find(x=>x.role===id):p[c]?.find(x=>x.id===id)};
+function prog(d=S.date){const l=S.live[d]||{},p=compose(l,d);if(!p)return null;
+  for(const k in l.set||{}){const x=spot(p,k),f=cut(k)[2],{v,was}=l.set[k];if(!x)continue;const now=x[f]??'';if(now!==was&&now!==v&&!f.startsWith('say'))(x.news??={})[f]=now;x[f]=v}
+  return p}
+function change(fn,later){const l=clone(live());for(const k of['done','biz','set','add','gone','sort','notes','heldOff'])l[k]??={};l.lines??=[];fn(l);l.at=Date.now();S.live[S.date]=l;keep();pending.add('live/'+S.date);clearTimeout(saveT);if(later)saveT=setTimeout(flush,800);else flush()}
+const mark=b=>{past.push([S.date,b]);if(past.length>40)past.shift();$('undo').disabled=false};
+const act=fn=>{const b=clone(live());change(fn);mark(b)};
+function put(k,v,def){ // one field typed into on the page
+  const[c,id,f]=cut(k);
+  if(c==='lines')return change(l=>{const x=l.lines.find(y=>y.id===f);if(x)x.text=v;else l.lines.push({id:f,text:v})},1);
+  if(c==='notes')return change(l=>{l.notes[f]=v},1);
+  const b=spot(compose(live()),k)?.[f]??'';
+  change(l=>{if(v===b||v===def||(v===''&&/^by invitation$/i.test(b)))delete l.set[k];else{l.set[k]={v,was:b};if(def!=null)l.set[k].def=def}},1)}
+async function flush(){
+  if(!db||!ready||saving||!pending.size){status();return}
+  saving=true;const path=[...pending][0];pending.delete(path);
+  try{await db.doc(path).set(clone(path==='settings/main'?S.settings:S.live[path.slice(5)]))}
+  catch{pending.add(path);setTimeout(flush,15000);saving=false;status();return}
+  saving=false;status();if(pending.size)flush()}
+function status(){$('status').textContent=!loaded?'':WEB?unsaved?'This device couldn’t save your last change. Save a backup from Settings now.':'':!db?'Not connected. Showing the copy saved on this device.':pending.size&&!saving?'Your latest changes are saved on this device and will sync when the connection returns.':''}
+addEventListener('online',flush);
+
+/* ---- the web app: programs come in as pasted text or a file, and backups go out as a file ---- */
+const isDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&iso(day(d))===d,isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function parse(t){t=String(t);try{const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));return isObj(o)?o:null}catch{return null}}
+function absorb(o){ // newer copies win, so nothing typed here is lost to an older backup
+  let n=0;
+  for(const[d,p]of Object.entries(isObj(o.programs)?o.programs:{}))if(isDate(d)&&isObj(p)&&(!S.programs[d]||String(p.importedAt||'')>String(S.programs[d].importedAt||''))){S.programs[d]=p;n++}
+  for(const[d,l]of Object.entries(isObj(o.live)?o.live:{}))if(isDate(d)&&isObj(l)&&(+l.at||0)>(S.live[d]?.at||0)){S.live[d]=l;n++}
+  if(isObj(o.settings)&&(+o.settings.at||0)>(S.settings.at||0)){S.settings={...S.settings,...o.settings};n++}
+  return n}
+function bringIn(text){ // → what to tell the person
+  const o=parse(text);if(!o)return'That doesn’t look like a program. Copy the whole block from Duet and try again.';
+  if(isObj(o.programs)||isObj(o.live)){const n=absorb(o);past=[];keep();status();return unsaved?'This device is out of room, so the backup wasn’t saved.':n?'Backup restored.':'Everything in that backup is already here.'}
+  const{date,...p}=o;if(!isDate(date||''))return'That program has no Sunday date, so it wasn’t added.';
+  if(!list(p.order).length)return'That program has no order of service, so it wasn’t added.';
+  const had=S.programs[date];if(had&&String(had.importedAt||'')>String(p.importedAt||''))return'You already have a newer copy of that Sunday.';
+  S.programs[date]=p;S.date=date;S.open={};keep();status();
+  if(unsaved)return'This device couldn’t save the program.';
+  return`${had?'Updated':'Added'} ${day(date).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.${had&&S.live[date]?' Your changes are still here.':''}`}
+const loader=()=>!WEB?'':`<div class="acts"><button class="main" data-act="paste">Paste this week’s program</button><label class="pick">Choose a file<input type="file" data-file accept=".json,.txt,application/json,text/plain"></label></div><textarea class="imp" rows="1" aria-label="Paste a program or backup here" placeholder="Or paste it here"></textarea>`;
+addEventListener('storage',e=>{if(!WEB||e.key!==LS||!e.newValue)return;const o=parse(e.newValue);if(o&&absorb(o))render()}); // the same app open twice
+
+/* ---- wording ---- */
+const name=v=>{v=String(v??'').trim();return !v||/by invitation|^tb[ad]$/i.test(v)?'':v.replace(/\bSis\.?\s/,'Sister ').replace(/\bBro\.?\s/,'Brother ')};
+const hymn=h=>`${/^\d+$/.test(h.value||'')?`hymn number ${h.value}, `:''}“${h.title||'(title)'}”`;
+const join=a=>a.length<2?a.join(''):a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a.at(-1);
+const BLANK='________';
+function lineup(o,i){ // what follows item i, up to the closing hymn
+  const end=o.findLastIndex(x=>x.kind==='hymn'),out=[];let j=i+1,first=true;
+  while(j<end){const x=o[j];let t='';
+    if(x.kind==='speaker'){const n=[];while(j<end&&o[j].kind==='speaker')n.push(name(o[j++].value)||BLANK);t=(first?'We’ll first hear from ':'we’ll hear from ')+(n.length>1?n[0]+', followed by '+join(n.slice(1)):n[0]);j--}
+    else if(x.kind==='hymn')t=`we’ll sing ${hymn(x)}`;
+    else if(x.kind==='music'){let c=0;while(j<end&&o[j].kind==='music'){c++;j++}j--;t=c>1?'we’ll enjoy the musical numbers listed in the program':`we’ll enjoy a musical number, “${x.title}”${name(x.value)?', by '+name(x.value):''}`}
+    else if(x.kind==='testimonies')t='we’ll have time for the bearing of testimonies';
+    else if(x.kind==='program')t=`we’ll enjoy our ${x.title||x.label}`;
+    if(t){t=(first?'':'After that, ')+t;out.push(t[0].toUpperCase()+t.slice(1)+'.');first=false}
+    j++}
+  return out.join(' ')}
+/* Wording saved for every week is kept in settings.words with this week's names swapped for {tokens}. A var marked ~ may be left out, one marked * may be empty.
+   If a saved line has no place for something this week has, or needs something this week lacks, the usual suggestion is used, so an old name is never read. */
+const vars=v=>Object.entries(v||{}).map(([k,x])=>({n:k.replace(/[~*]/g,''),free:k.includes('~'),void:k.includes('*'),x:tidy(String(x||'').trim())}));
+function fill(t,v){const V=vars(v);if(V.some(a=>a.x&&!a.free&&!t.includes(`{${a.n}}`)))return null;let bad=false;
+  const out=t.replace(/\{(\w+)\}/g,(m,n)=>{const a=V.find(a=>a.n===n);if(!a||(!a.x&&!a.void))bad=true;return a?.x||''});return bad?null:out.trim()}
+const line=(w,say,v,k)=>{const t=S.settings.words?.[w],f=t&&fill(t,v);return{say:f||say,w,v,k,orig:say}};
+function learn(text,z,p){ // → {t} the line with tokens, or {miss} what stops it from being saved
+  let t=text;const V=vars(z.v).filter(a=>a.x).sort((a,b)=>b.x.length-a.x.length);
+  V.forEach((a,i)=>{t=t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${a.x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![\\p{L}\\p{N}])`,'gu'),String.fromCharCode(0xE000+i))});
+  const miss=V.find((a,i)=>!a.free&&!t.includes(String.fromCharCode(0xE000+i)));if(miss)return{miss:`Keep “${miss.x.length>40?miss.x.slice(0,40)+'…':miss.x}” in the wording as it was suggested, so next week’s can go there.`};
+  const names=[...p.order.filter(x=>x.kind!=='hymn').flatMap(x=>[x.value,name(x.value)]),...p.business.map(b=>b.name),...p.stakeBusiness.map(b=>b.name)].map(x=>String(x||'').trim()).filter(x=>x.length>2&&!/by invitation/i.test(x));
+  const extra=names.find(x=>t.includes(x));if(extra)return{miss:`This has “${extra}” in it, who is only on this week’s program.`};
+  V.forEach((a,i)=>{t=t.replaceAll(String.fromCharCode(0xE000+i),`{${a.n}}`)});return{t}}
+const WORDS={greeting:'Greeting',leaders:'Welcome','hymn.first':'Opening hymn','hymn.mid':'Other hymns','hymn.sacrament':'Sacrament hymn','hymn.last':'Closing hymn',sacrament:'After the sacrament','speaker.only':'Only speaker','speaker.first':'First speaker','speaker.next':'Next speaker','speaker.last':'Last speaker',testimonies:'Testimonies',music:'Musical number',program:'Program','stake.turn':'Turning the time over','release.one':'One release','release.many':'Several releases','sustain.one':'One sustaining','sustain.many':'Several sustainings',opposed:'Those opposed',ordain:'Ordinations',welcome:'New members','baptized.one':'One child baptized','baptized.many':'Several children baptized',bless:'Baby blessing',confirm:'Confirmation'};
+const an=t=>(/^[aeiou]/i.test(t)?'an ':'a ')+t;
+const rank=b=>{const t=String(b.calling||'').trim().toLowerCase(),give=t==='deacon'?'receive the Aaronic Priesthood and ':t==='elder'?'receive the Melchizedek Priesthood and ':'';return `${b.name} ${give}be ordained ${t?an(t):BLANK}`};
+function wording(o,i,p,l){ // → [{say,k}|{cue}], k is the field an edit is kept in, say unless given
+  const x=o[i],nx=o[i+1],lastHymn=o.findLastIndex(y=>y.kind==='hymn');
+  const hv={title:x.title||'(title)','number~':/^\d+$/.test(x.value||'')?x.value:'',pray:nx?.kind==='prayer'?name(nx.value)||BLANK:''};
+  const pray=nx?.kind==='prayer'?` after which ${name(nx.value)||BLANK} will offer the ${(nx.label||'prayer').toLowerCase()}`:'';
+  const ask=nx?.kind==='prayer'&&!name(nx.value)?[{cue:`Type the name on the ${nx.label||'prayer'} line and it fills in here.`,typing:1}]:[];
+  if(x.kind==='hymn'){
+    if(nx?.kind==='sacrament')return[line('hymn.sacrament',`We’ll now prepare for the sacrament by singing ${hymn(x)}, after which the priesthood will administer the sacrament.`,hv)];
+    if(i===lastHymn)return[line('hymn.last',`Thank you to all who took part today. We’ll close by singing ${hymn(x)}${pray?','+pray:''}.`,hv),...ask];
+    const op=i===o.findIndex(y=>y.kind==='hymn');return[line(op?'hymn.first':'hymn.mid',`We’ll ${op?'open our meeting by singing':'now sing'} ${hymn(x)}${pray?','+pray:''}.`,hv),...ask]}
+  if(x.kind==='prayer')return[name(x.value)?{cue:'Announced with the hymn, so there is usually nothing to say here.'}:{cue:'By invitation. Type the name above.',typing:1},{say:''}];
+  if(x.kind==='sacrament')return[{cue:'After the sacrament:'},line('sacrament','Thank you to the priesthood for administering the sacrament, and to all of you for your reverence. You brethren may now sit with your families.'+(lineup(o,i)?'\n'+lineup(o,i):''),{'lineup*':lineup(o,i)})];
+  if(x.kind==='speaker'){const sp=o.filter(y=>y.kind==='speaker'),k=sp.indexOf(x),n=name(x.value)||BLANK;
+    return[sp.length>1&&k===sp.length-1?line('speaker.last',`Our concluding speaker will be ${n}.`,{name:n}):k===0?line(sp.length>1?'speaker.first':'speaker.only',`Our ${sp.length>1?'first ':''}speaker will be ${n}.`,{name:n}):line('speaker.next',`Our next speaker will be ${n}.`,{name:n})]}
+  if(x.kind==='testimonies')return[{cue:'The person conducting usually bears a brief testimony first.'},line('testimonies','We’ll now have time for the bearing of testimonies. We invite you to come up and share your testimony of the Savior.'),{cue:'Leave time for the closing hymn and prayer.'}];
+  if(x.kind==='music')return[line('music',`We’ll now hear ${x.title?`“${x.title}”`:'a musical number'}${name(x.value)?', by '+name(x.value):''}.`,{title:x.title,name:name(x.value)})];
+  if(x.kind==='program')return[line('program',`We’ll now enjoy our ${x.title||x.label}.`,{title:x.title||x.label})];
+  if(x.kind==='business'||x.kind==='stake'){
+    const st=x.kind==='stake',all=p[st?'stakeBusiness':'business'],ok=all.filter(b=>l.biz?.[b.id]==='ok'&&b.name),of=a=>ok.filter(b=>b.action===a),as=a=>a.map(b=>`${b.name} as ${b.calling||BLANK}`).join('; '),out=[];
+    const rel=of('release'),sus=of('sustain'),ord=of('ordain'),wel=of('welcome'),bap=of('baptized'),bv=b=>({name:b.name,calling:b.calling||BLANK}),pause={cue:'Pause.'},stood={cue:'Pause. Thank them and ask them to be seated.'},opp=k=>line('opposed','Those opposed, if any, may also show it.',{},k);
+    if(st&&name(x.value))out.push(line('stake.turn',`We’ll now turn the time over to ${name(x.value)} for stake business.`,{name:name(x.value)},'sayTurn'));
+    if(st&&ok.length&&name(x.value))out.push({cue:'If you are reading it yourself:'});
+    if(rel.length){const one=rel.length===1;out.push(line(one?'release.one':'release.many',`${one?`${rel[0].name} has been released as ${rel[0].calling||BLANK}`:`The following have been released: ${as(rel)}`}. Those who would like to express thanks for ${one?'this':'their'} service may show it by the uplifted hand.`,one?bv(rel[0]):{list:as(rel)},'sayRelease'),{cue:'Pause. Don’t ask whether anyone opposes a release.'})}
+    if(sus.length){const one=sus.length===1;out.push({cue:one?'Ask the person to stand.':'Ask each person to stand as you read the name.'},line(one?'sustain.one':'sustain.many',`${one?`${sus[0].name} has been called as ${sus[0].calling||BLANK}`:`The following have been called: ${as(sus)}`}. Those in favor of sustaining ${one?'this call':'them'} may show it by the uplifted hand.`,one?bv(sus[0]):{list:as(sus)},'saySustain'),pause,opp('sayOpposed'),stood)}
+    if(ord.length){const t=ord.map(rank).join(', and that ');out.push({cue:ord.length>1?'Ask each one to stand as you read the name.':'Ask him to stand.'});if(ord.some(b=>/^(teacher|priest)$/i.test(String(b.calling).trim())))out.push({cue:'If he doesn’t hold the Aaronic Priesthood yet, say “receive the Aaronic Priesthood and be ordained.”'});out.push(line('ordain',`We propose that ${t}. Those in favor may show it by the uplifted hand.`,{list:t},'sayOrdain'),pause,opp('sayOrdainOpposed'),stood)}
+    if(wel.length){const t=wel.map(b=>b.name+(b.calling?', '+b.calling:'')).join('; ');out.push({cue:'Ask them to stand, and say a few words to introduce them.'},line('welcome',`We’re glad to welcome to the ward ${t}. Those who would like to join in welcoming them may show it by the uplifted hand.`,{list:t},'sayWelcome'),stood)}
+    if(bap.length){const one=bap.length===1,t=join(bap.map(b=>b.name));out.push(line(one?'baptized.one':'baptized.many',`We’d like to recognize ${t}, who ${one?'was':'were'} recently baptized and confirmed.`,{list:t},'sayBaptized'),{cue:'No show of hands is needed for a child of record.'})}
+    for(const b of of('bless'))out.push(line('bless',`We’ll now have the naming and blessing of ${b.name}${b.calling?`, with ${b.calling} giving the blessing`:''}. We invite those who will take part to come forward.`,{name:b.name,by:b.calling},'sayBless-'+b.id));
+    for(const b of of('confirm'))out.push(line('confirm',`${b.name} will now be confirmed a member of the Church${b.calling?`, with ${b.calling} giving the confirmation`:''}. We invite those who will take part to come forward.`,{name:b.name,by:b.calling},'sayConfirm-'+b.id));
+    if(!out.length&&all.some(b=>b.action!=='note'))out.push({cue:'Confirm an item to add it to the wording.'});
+    return out}
+  return[{say:''}]}
+function leadersSay(p){const g=r=>name(p.leaders.find(x=>new RegExp(r,'i').test(x.role))?.name);const a=[];
+  if(g('presid'))a.push(`${g('presid')} is presiding`);if(g('conduct'))a.push(`I’m ${g('conduct')}, conducting`);
+  const m=[];if(g('chor'))m.push(`our chorister is ${g('chor')}`);if(g('organ|pian'))m.push(`our organist is ${g('organ|pian')}`);
+  return[a,g('visit')?[`we’re also glad to have ${g('visit')} with us`]:[],m].filter(x=>x.length).map(x=>{const t=join(x);return t[0].toUpperCase()+t.slice(1)+'.'}).join(' ')}
+const leadersLine=p=>{const g=r=>name(p.leaders.find(x=>new RegExp(r,'i').test(x.role))?.name);return line('leaders',leadersSay(p),{presiding:g('presid'),conducting:g('conduct'),chorister:g('chor'),organist:g('organ|pian'),visiting:g('visit')},'leadersSay')};
+
+const greeting=p=>{const ann=p.announcements.some(a=>a.aloud!==false)||live().lines?.some(x=>x.text.trim())?'We have a few announcements.':'';return line('greeting',`Good morning, brothers and sisters. Welcome to ${p.ward?'the '+p.ward:'sacrament meeting'}.${ann?' '+ann:''}`,{'ward~':p.ward,'ann~*':ann},'greeting')};
+
+/* ---- when the person conducting stands and sits ---- */
+function poses(p,l){ // → {id:{up,down}}. They stand for the greeting, stay up while the next words are theirs, and sit when someone else takes over
+  const said=x=>x.kind==='business'||x.kind==='stake'?!!(p[x.kind==='stake'?'stakeBusiness':'business'].some(b=>l.biz?.[b.id]!=='hold')||l.notes?.[x.id]?.trim()||(x.kind==='stake'&&name(x.value))):x.kind==='prayer'||x.kind==='other'?!!x.say:true;
+  const mine=x=>x.kind==='business'||x.kind==='sacrament'||x.kind==='other'||(x.kind==='stake'&&!name(x.value));
+  const o=p.order.filter(x=>x.kind==='prayer'||said(x)),out={};let up=true;
+  o.forEach((x,i)=>{if(!said(x)){up=false;return}
+    if(x.kind==='sacrament')up=false;
+    const stay=mine(x)&&o[i+1]&&said(o[i+1])&&o[i+1].kind!=='sacrament';out[x.id]={up:!up,down:!stay};up=stay});
+  return out}
+const pose=(k,x,on,way)=>{if(!on)return '';const f=way==='up'?'tagUp':'tagDown',off=x[f]==='off',t=way==='up'?'Stand':'Be seated';
+  return locked()?(off?'':`<div class="pose ${way}"><i>${t}</i></div>`):`<button class="pose ${way}" data-act="pose" data-k="${esc(k+f)}" aria-pressed="${!off}" aria-label="${t} tag"><i>${t}</i></button>`};
+
+/* ---- steps and time ---- */
+const stakeDay=p=>p.stake===true||!!p.stakeLeader;
+const stakeUsed=(p,l,x)=>stakeDay(p)||p.stakeBusiness.length||name(x.value)||l.notes?.[x.id]?.trim();
+const steps=(p,l)=>[...p.announcements.filter(a=>a.aloud!==false).map(a=>({id:'a:'+a.id,text:a.title,label:'Announcement'})),...(l.lines||[]).filter(x=>x.text.trim()).map(x=>({id:'n:'+x.id,text:x.text,label:'Announcement'})),
+  ...(p.leaders.length?[{id:'leaders',label:'Welcome',text:'Presiding and conducting'}]:[]),
+  ...p.order.filter(o=>o.kind!=='stake'||stakeUsed(p,l,o)).map(o=>({id:'o:'+o.id,kind:o.kind,label:o.label,text:o.kind==='hymn'?[o.value,o.title].filter(Boolean).join(' '):name(o.value)||o.title||''}))];
+const current=(p,l)=>steps(p,l).find(s=>!l.done?.[s.id]);
+function times(){const[h,m]=S.settings.start.split(':').map(Number),d=day(S.date);d.setHours(h||0,m||0);return{start:+d,end:+d+S.settings.minutes*6e4}}
+const mins=x=>Math.min(90,Math.max(0,parseInt(x.minutes,10)||0));
+function budget(p,l){ // the plan before the meeting, from rough lengths: how long is left for talks, and when it would end
+  const o=p.order,sac=o.findIndex(x=>x.kind==='sacrament'),close=o.findLastIndex((x,i)=>x.kind==='hymn'&&i>sac),body=close<0?o:o.slice(0,close);
+  let t=1+.75*p.announcements.filter(a=>a.aloud!==false).length+.5*(l.lines||[]).filter(x=>x.text.trim()).length;
+  for(const x of body){const b=x.kind==='business'?p.business:x.kind==='stake'?p.stakeBusiness:[],on=b.filter(y=>l.biz?.[y.id]!=='hold');
+    t+={hymn:4,music:4,prayer:1.5,sacrament:S.settings.sacrament||12,other:2}[x.kind]||0;if(on.length)t+=.5;t+=on.reduce((n,y)=>n+(/^(bless|confirm)$/.test(y.action)?4:.5),0)}
+  const avail=Math.round(S.settings.minutes-S.settings.reserve-t),sp=body.filter(x=>x.kind==='speaker'),sum=sp.reduce((n,x)=>n+mins(x),0),open=sp.filter(x=>!mins(x)).length,flex=body.find(x=>x.kind==='testimonies'||x.kind==='program');
+  return{avail,sum,open,n:sp.length,flex,share:open?Math.floor((avail-sum)/open):0}}
+function planLine(p,l){const b=budget(p,l),m=n=>`${n} minute${n===1?'':'s'}`;
+  if(b.flex){const v=b.avail-b.sum;return v<5?['tight',`Only about ${m(Math.max(0,v))} left for ${b.flex.kind==='program'?'the program':'testimonies'}.`]:['',`About ${m(v)} for ${b.flex.kind==='program'?'the program':'testimonies'}${b.sum?', after the speakers':''}.`]}
+  if(!b.n)return['',''];
+  if(b.open){if(b.share<3)return['tight',`Not enough time: about ${m(Math.max(0,b.avail))} for talks${b.sum?`, with ${b.sum} already planned`:''}.`];return['',`About ${m(b.avail)} for talks: ${b.sum?`${b.sum} planned, and about ${b.share}${b.open>1?' each':''} for the other${b.open>1?' '+b.open:''}`:b.n>1?`about ${b.share} for each of ${b.n} speakers`:'one speaker'}.`]}
+  const d=b.sum-b.avail,at=clock(times().end+d*6e4);return[d>0?'tight':'',`Talks: ${m(b.sum)} planned, ending about ${at}${d>0?`, ${m(d)} over`:d<0?`, with ${m(-d)} to spare`:', right on time'}.`]}
+function missing(p,l){ // what still needs filling in or settling, and where it is on the page
+  const out=[],k=(c,id,f)=>`k-${c}/${id}/${f}`;
+  for(const x of p.leaders)if(!name(x.name)&&!/visit/i.test(x.role))out.push([x.role,'a name',k('leaders',x.role,'name')]);
+  for(const x of p.order){const t=x.label||KINDS[x.kind]||'Item';
+    if(['prayer','speaker'].includes(x.kind)&&!name(x.value))out.push([t,'a name',k('order',x.id,'value')]);
+    if(x.kind==='hymn'&&(!x.title||!x.value))out.push([t,x.title?'a number':'a hymn',k('order',x.id,x.title?'value':'title')]);
+    if(x.kind==='music'&&!x.title&&!name(x.value))out.push([t,'a title or name',k('order',x.id,'title')]);
+    if(x.note)out.push([t,x.note,'r-o:'+x.id]);
+    const c=x.kind==='business'?'business':x.kind==='stake'?'stakeBusiness':'';if(!c)continue;
+    const w=p[c].filter(b=>b.action!=='note'&&!l.biz?.[b.id]).length;if(w)out.push([t,`${w} to confirm`,'r-o:'+x.id]);
+    for(const b of p[c])if(l.biz?.[b.id]==='ok'&&['release','sustain','ordain'].includes(b.action)&&!b.calling)out.push([b.name||t,b.action==='ordain'?'an office':'a calling',k(c,b.id,'calling')])}
+  return out}
+function drawPlan(p,l){const b=$('plan'),show=p&&S.date>=iso(new Date())&&!locked();let h='';
+  if(show){const[c,t]=planLine(p,l),m=missing(p,l),o=!!S.open.check;
+    h=(t?`<p class="${c}">${esc(t)}</p>`:'')+(m.length?`<div class="acts"><button data-act="open" data-id="check" id="check" aria-expanded="${o}">${o?'Hide':'Show'} what’s still missing (${m.length})</button></div>${o?`<ul>${m.map(x=>`<li><button data-act="goto" data-to="${esc(x[2])}"><b>${esc(x[0])}:</b> ${esc(x[1])}</button></li>`).join('')}</ul>`:''}`:'<p class="small">Everything is filled in.</p>')}
+  if(b.innerHTML!==h&&drawPlan.h!==h){drawPlan.h=h;b.innerHTML=h}}
+function untils(p,l){ // the remaining time, shared by planned minutes, or evenly where none are set
+  const out={},now=Date.now(),{start,end}=times();if(now<start-9e5||now>end+36e5)return out;
+  const stop=end-S.settings.reserve*6e4,o=p.order,sac=o.findIndex(x=>x.kind==='sacrament');
+  if(sac<0||!l.done?.['o:'+o[sac].id])return out;
+  const rest=o.slice(sac+1).filter(x=>!l.done['o:'+x.id]);const close=rest.findLastIndex(x=>x.kind==='hymn');const mid=close<0?rest:rest.slice(0,close);
+  let t=Math.max(...Object.values(l.done).filter(v=>v<=now),start);
+  const n=mid.filter(x=>x.kind==='speaker').length,fixed=mid.filter(x=>x.kind==='hymn'||x.kind==='music').length*24e4;
+  if(mid.some(x=>x.kind==='testimonies'||x.kind==='program')){mid.forEach(x=>{if(x.kind==='testimonies'||x.kind==='program')out[x.id]=stop});return out}
+  const left=Math.max(0,stop-t-fixed),sum=mid.reduce((a,x)=>a+(x.kind==='speaker'?mins(x)*6e4:0),0),open=mid.filter(x=>x.kind==='speaker'&&!mins(x)).length;
+  const share=open?Math.max(3e5,(left-sum)/open):0,squeeze=n?Math.min(1,left/(sum+share*open)):1;
+  for(const x of mid){if(x.kind==='speaker'){t+=(mins(x)*6e4||share)*squeeze;out[x.id]=t}else if(x.kind==='hymn'||x.kind==='music')t+=24e4}
+  return out}
+function tick(){
+  const p=S.date&&prog();$('bar').hidden=!p;drawPlan(p,live());if(!p)return;
+  const all=steps(p,live());$('prog').firstElementChild.style.width=(all.length?100*all.filter(x=>live().done?.[x.id]).length/all.length:0)+'%';
+  const l=live(),c=current(p,l),now=Date.now(),{start,end}=times(),today=iso(new Date())===S.date,min=ms=>Math.max(1,Math.ceil(ms/6e4)),u=untils(p,l);
+  let a,b;if(!today||now>end+36e5||now<start-108e5){a=clock(start);b=day(S.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+  else if(now<start){a=min(start-now)+' min';b='until we start'}else if(now<=end){a=min(end-now)+' min';b='left, ends '+clock(end)}else{a=min(now-end)+' min';b='over time'}
+  $('left').innerHTML=esc(a)+`<small>${esc(b)}</small>`;
+  const cu=c?.kind&&u[c.id.slice(2)];
+  const h=c?`<small>${esc(c.label)}${cu?(now>cu?', past time':', until about '+esc(clock(cu))):''}</small>${esc(c.text)}`:'All done';if($('cur').innerHTML!==h)$('cur').innerHTML=h;
+  $('go').disabled=!c;
+  for(const e of document.querySelectorAll('.by[data-id]')){const v=u[e.dataset.id];e.hidden=!v;if(v){const s=now>v;e.textContent=s?`Past ${clock(v)}`:`Until about ${clock(v)}`;e.classList.toggle('over',s)}}}
+
+/* ---- drawing ---- */
+const T=(k,v,ph,cls='',o={})=>`<textarea rows="1" data-k="${esc(k)}" id="k-${esc(k)}" class="${cls}" placeholder="${esc(ph)}" aria-label="${esc(o.aria||ph)}" autocomplete="off"${locked()?' readonly tabindex="-1"':''}${o.num?' inputmode="numeric" maxlength="2"':''}${o.multi?'':' data-one'}${o.def!=null?` data-def="${esc(o.def)}"`:''}>${esc(v)}</textarea>`;
+const tidy=s=>s.replace(/”([.,])/g,'$1”');
+const link=t=>(String(t).match(/https:\/\/[^\s<]+/g)||[]).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">Open link</a>`).join(' ');
+const hymnUrl=x=>/^\d+$/.test(x.value||'')&&x.title?`https://www.churchofjesuschrist.org/study/${+x.value>1000?'music/hymns-for-home-and-church':'manual/hymns'}/${slug(x.title)}?lang=eng`:'';
+const arrows=(c,id)=>`<div class="arr"><button data-act="move" data-c="${c}" data-id="${esc(id)}" data-d="-1" aria-label="Move up">↑</button><button data-act="move" data-c="${c}" data-id="${esc(id)}" data-d="1" aria-label="Move down">↓</button><button data-act="remove" data-c="${c}" data-id="${esc(id)}" aria-label="Remove">✕</button></div>`;
+const news=(c,x)=>Object.entries(x.news||{}).map(([f,v])=>`<div class="full acts"><span class="cue">The import now says “${esc(v===true||v===false?(v?'read aloud':'skip'):v||'nothing')}”.</span><button data-act="take" data-k="${esc(`${c}/${x.id??x.role}/${f}`)}">Use it</button></div>`).join('');
+const row=(id,l,cur,cls,fields,side,rest,tick=true)=>{const d=!!l.done?.[id];return `<div class="row ${cls}${d?' done':''}${cur===id?' now':''}" id="r-${esc(id)}">${tick?`<button class="tick" role="checkbox" aria-checked="${d}" aria-label="Done" data-act="tick" data-id="${esc(id)}"><i>✓</i></button>`:'<span></span>'}<div class="fs">${fields}</div>${side}${rest}</div>`};
+const PARTS={};
+function script(base,parts,x,at={}){ // the suggested wording, every line of it editable, between its stand and sit tags
+  const up=pose(base,x,at.up,'up'),late=x.kind==='sacrament';
+  return (late?'':up)+parts.map((z,i)=>{if(z.cue)return `<p class="cue${z.typing?' typing':''}">${esc(z.cue)}</p>`+(late&&!i?up:'');
+    const f=z.k||'say',k=base+f,def=tidy(z.say),over=x[f],was=live().set?.[k]?.def;PARTS[k]=z;
+    return T(k,over||def,'Your own wording','say',{def,multi:1,aria:'Wording'})+(over?`<div class="acts">${was!=null&&was!==def?'<span class="cue">The suggested wording has changed since you wrote this.</span>':''}<button data-act="take" data-k="${esc(k)}">Back to the suggested wording</button>${z.w?`<button data-act="weekly" data-k="${esc(k)}">Use every week</button>`:''}</div>`:'')}).join('')+pose(base,x,at.down,'down')}
+function bizList(c,x,p,l){const st=c==='stakeBusiness';
+  return (st&&(!locked()||x.value)?`<div class="lead"><b>Handled by</b>${T(`order/${x.id}/value`,x.value||'','Stake leader, if any')}</div>`:'')+(st&&stakeDay(p)?'<p class="cue">Stake speakers today. Ask before the meeting whether there is any stake business.</p>':'')
+  +p[c].map(b=>{const s=l.biz?.[b.id],k=`${c}/${b.id}/`;
+    return `<div class="biz${s==='hold'?' held':''}"><select data-sel="${esc(k)}action" id="s-${esc(k)}" aria-label="Action"${locked()?' disabled':''}>${Object.entries(DEEDS).map(([v,[t]])=>`<option value="${v}"${b.action===v?' selected':''}>${t}</option>`).join('')}</select>${T(k+'name',b.name||'',b.action==='note'?'What is it?':'Name','bn')}<div class="st">${S.arrange?arrows(c,b.id):b.action==='note'?'':s?`<button data-act="biz" data-id="${esc(b.id)}" data-v="">${s==='ok'?'Confirmed ✓':'On hold'}</button>`:`<button class="main" data-act="biz" data-id="${esc(b.id)}" data-v="ok">Confirm</button><button data-act="biz" data-id="${esc(b.id)}" data-v="hold">Hold</button>`}</div><div class="rest">${!DEEDS[b.action]?.[1]?'':T(k+'calling',b.calling||'',DEEDS[b.action][1])}${b.note?`<p class="small">${esc(b.note)}</p>`:''}</div></div>${news(c,b)}`}).join('')
+  +T('notes/'+x.id,l.notes?.[x.id]||'',st?'Write any stake business here':'Write anything else here','ruled',{multi:1})
+  +`<div class="acts"><button data-act="addbiz" data-c="${c}" data-v="release">Add release</button><button data-act="addbiz" data-c="${c}" data-v="sustain">Add sustaining</button><select data-add="${c}" id="add-${c}" aria-label="Add other business"><option value="">Add other…</option>${Object.entries(DEEDS).slice(2).map(([v,[t]])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`
+  +held().filter(h=>h.c===c).map(h=>`<div class="carry"><p><b>On hold since ${esc(day(h.d).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}:</b> ${esc(DEEDS[h.b.action]?.[0]||'')} ${esc(h.b.name)}${h.b.calling?', '+esc(h.b.calling):''}</p><div class="acts"><button data-act="bring" data-tag="${esc(h.tag)}">Add to this Sunday</button><button data-act="drop" data-tag="${esc(h.tag)}">No longer needed</button></div></div>`).join('')}
+function render(){
+  if(!render.force&&down){wait=true;return}
+  const busy=!render.force&&field(document.activeElement);render.force=false;wait=busy;document.documentElement.style.setProperty('--fs',S.size+'px');
+  const dates=[...new Set([...Object.keys(S.programs),...Object.keys(S.live).filter(d=>S.live[d].program)])].sort();
+  if(!S.date||!dates.includes(S.date))S.date=dates.find(d=>d>=iso(new Date()))||dates.at(-1)||null;
+  $('date').innerHTML=dates.map(d=>`<option value="${esc(d)}"${d===S.date?' selected':''}>${esc(day(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</option>`).join('');$('date').hidden=!dates.length;
+  $('undo').disabled=!past.length;$('arrange').setAttribute('aria-pressed',S.arrange);
+  const k=locked();document.body.classList.toggle('locked',k);$('lock').setAttribute('aria-pressed',k);$('lock').textContent=k?'Unlock text':'Lock text';$('hint').textContent=k?'Text is locked. Check marks, Confirm, Hold and links still work.':'Tap any text to change it. Tap a Stand or Be seated tag to turn it off.';
+  drawSettings();const p=S.date&&prog();$('lock').hidden=!p;
+  if(!p){$('sub').textContent=loaded?'No programs yet':'Loading the program…';$('app').innerHTML=loaded?'<div class="note">'+(WEB?(/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone?'<p><b>First, add this to your Home Screen.</b> Tap Share, then Add to Home Screen, and open it from there. Programs you add in Safari don’t carry over.</p>':'')+'<p>Copy the program from Duet’s weekly message, then paste it here. It stays on this device.</p>'+loader()+'<p>You can also start one by hand.</p>':'<p>Each week’s bulletin appears here after it is imported. You can also start one by hand.</p>')+'<div class="acts"><button class="main" data-act="blank">Start a blank program</button></div></div>':'';tick();return}
+  const l=live(),cur=current(p,l)?.id,y=scrollY;
+  $('sub').innerHTML=`${esc(p.ward||'')}<br>${p.fast?'Fast Sunday, ':''}${esc(long(S.date))}${p.theme?`<br><em>“${esc(p.theme)}”</em>`:''}`;
+  let h='';
+  if(own(l)&&S.programs[S.date])h+='<div class="note"><p>The bulletin for this Sunday has arrived. You’re seeing your own copy.</p><div class="acts"><button class="main" data-act="useimport">Switch to the bulletin</button></div></div>';
+  h+='<h2>Announcements &amp; Events</h2>'+pose('meta/',p,true,'up')+script('meta/',[greeting(p)],p);
+  for(const g of[...new Set(['Ward',...p.announcements.map(a=>a.group||'Ward')])]){const A=p.announcements.filter(a=>(a.group||'Ward')===g);if(!A.length)continue;h+=`<h3>${esc(g)}</h3>`;
+    for(const a of A){const id='a:'+a.id,k=`announcements/${a.id}/`,read=a.aloud!==false,o=!!S.open[id];
+      h+=row(id,l,cur,'wide k-ann',T(k+'title',a.title||'','Title','b')+(read?T(k+'say',a.say||a.text||'','What you’ll say','say',{multi:1,def:a.text||''}):''),S.arrange?arrows('announcements',a.id):'',
+        `<div class="full"><div class="acts" style="margin-top:0"><button data-act="aloud" data-id="${esc(a.id)}">${read?'Don’t read aloud':'Read aloud'}</button><button data-act="open" data-id="${esc(id)}" aria-expanded="${o}">${o?'Hide':'Show'} bulletin text</button></div>${o?T(k+'text',a.text||'','Bulletin text','small',{multi:1})+link(a.text):''}</div>${news('announcements',a)}`,read)}}
+  const L=(l.lines||[]).filter(x=>x.text.trim());let n=Math.max(0,...(l.lines||[]).map(x=>+String(x.id).slice(1)||0));const free=[...L];while(!locked()&&(free.length<4||free.length<L.length+2))free.push({id:'l'+ ++n,text:''});
+  h+=(free.length?'<h3>More announcements</h3>':'')+'<div class="lines">'+free.map(x=>row('n:'+x.id,l,cur,'wide',T('lines/'+x.id,x.text,x.text?'':'Write here','',{aria:'Free text announcement'}),'','',!!x.text)).join('')+'</div><h2>Order of Service</h2>';
+  if(p.leaders.length)h+=row('leaders',l,cur,'wide',`<div class="lead">${p.leaders.filter(x=>!locked()||x.name).map(x=>`<b>${esc(x.role)}</b>${T(`leaders/${x.role}/name`,x.name||'',/visit/i.test(x.role)?'Leaders, if any':'Name','v',{aria:x.role})}`).join('')}</div>`,'',`<div class="full">${script('meta/',[leadersLine(p)],p)}</div>`+p.leaders.map(x=>news('leaders',x)).join(''));
+  const at=poses(p,l),plan=budget(p,l),TINT={hymn:'k-hymn',business:'k-biz',stake:'k-biz',sacrament:'k-sac',speaker:'k-talk',testimonies:'k-talk',program:'k-talk',music:'k-hymn'};p.order.forEach((x,i)=>{const id='o:'+x.id,k=`order/${x.id}/`,mid=CENTER.includes(x.kind),biz=x.kind==='business'||x.kind==='stake',c=x.kind==='stake'?'stakeBusiness':'business';
+    const waiting=biz?p[c].filter(b=>b.action!=='note'&&!l.biz?.[b.id]).length:0,inv=/^by invitation$/i.test((x.value||'').trim());
+    const f=T(k+'label',x.label||'','Heading','b')+(mid?'':(['hymn','music','other','program'].includes(x.kind)?T(k+'title',x.title||'',x.kind==='hymn'?'Hymn title':'Title','t'):x.kind==='speaker'?T(k+'title',x.title||'','Topic','t'):'<span class="t"></span>')+T(k+'value',inv?'':x.value||'',x.kind==='hymn'?'Number':inv?'By invitation':'Name',inv?'v inv':'v'))
+      +(waiting?`<span class="by over">${waiting} to confirm</span>`:'')+`<span class="by" data-id="${esc(x.id)}" hidden></span>`+(x.kind==='speaker'?`<div class="mins"><span>Minutes</span>${T(k+'minutes',x.minutes||'',plan.share>2?String(plan.share):'–','',{num:1,aria:'Minutes planned'})}</div>`:'');
+    let r=x.note?`<div class="full acts"><span class="cue">${esc(x.note)}</span><button data-act="settle" data-id="${esc(x.id)}">Settled</button></div>`:'';r+=news('order',x);
+    if(x.kind==='sacrament')r+=`<div class="full"><p class="cue">The presiding leader receives the bread and the water first.</p><h4>Blessing on the bread</h4><p class="prayer">${BREAD}</p><a href="${PRAY}bread?lang=eng" target="_blank" rel="noopener">Open the bread prayer</a><h4>Blessing on the water</h4><p class="prayer">${WATER}</p><a href="${PRAY}water?lang=eng" target="_blank" rel="noopener">Open the water prayer</a></div>`;
+    if(biz)r+=`<div class="full">${bizList(c,x,p,l)}</div>`;
+    const u=x.kind==='hymn'&&hymnUrl(x);
+    r+=`<div class="full">${script(k,wording(p.order,i,p,l),x,at[x.id])}${u?`<div class="acts"><a href="${esc(u)}" target="_blank" rel="noopener">Open hymn ${esc(x.value)}</a></div>`:''}</div>`;
+    h+=row(id,l,cur,(mid?'mid ':'')+(TINT[x.kind]||''),f,S.arrange?arrows('order',x.id):'',r)});
+  h+=`<div class="acts">${Object.entries(KINDS).map(([k,t])=>`<button data-act="add" data-v="${k}">Add ${t==='Other'?'something else':t.toLowerCase()}</button>`).join('')}</div>`;
+  const nx=iso(new Date(+day(S.date)+7.5*864e5)),N=S.programs[nx]&&prog(nx),soonest=p.next||(N?[N.fast?'Fast Sunday':'',N.order.filter(x=>x.kind==='speaker').map(x=>name(x.value)).filter(Boolean).join(', ')].filter(Boolean).join('. '):''),self=l.notes?.self||'';
+  if(!locked()||soonest)h+='<h3 class="mine">Next Sunday</h3>'+T('meta/next',soonest,'Anything to mention about next Sunday','ruled',{multi:1,def:soonest});
+  if(!locked()||self.trim())h+='<h3>Notes to myself, not read aloud</h3>'+T('notes/self',self,'Write here','ruled',{multi:1});
+  const said=report(p,l);if(said.length)h+=`<h3>Business for the clerk</h3><ul class="said">${said.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul><div class="acts"><button data-act="report">Copy the list</button></div>`;
+  if(p.source)h+=`<p class="small" style="margin-top:24px">Imported from ${esc(p.source)}${Object.keys(l.set||{}).length?', with your changes':''}.</p>`;
+  if(busy){freshen(h);return}
+  $('app').innerHTML=h;fit();scrollTo(scrollX,y);tick()}
+const report=(p,l)=>[['business',''],['stakeBusiness','Stake business, ']].flatMap(([c,pre])=>Object.entries(DEEDS).map(([a,d])=>{const n=p[c].filter(b=>b.action===a&&a!=='note'&&b.name&&l.biz?.[b.id]==='ok').map(b=>b.name+(b.calling?`, ${b.calling}`:''));return n.length?[pre?pre+d[2].toLowerCase():d[2],n.join('; ')]:0}).filter(Boolean));
+function freshen(h){ // while a field is in use, bring only the wording up to date around it
+  const t=document.createElement('template');t.innerHTML=h;
+  for(const n of t.content.querySelectorAll('textarea.say')){const e=document.getElementById(n.id),on=e===document.activeElement;
+    if(!e||(on&&e.value!==e.dataset.def))continue;
+    if(n.dataset.def!=null)e.dataset.def=n.dataset.def;if(e.value===n.value)continue;
+    const c=e.selectionStart;e.value=n.value;fit(e);if(on){e.setSelectionRange(c,c);if(before?.[2]===e)before[1]=e.value}}}
+function fit(e){const a=e?[e]:[...document.querySelectorAll('textarea')];a.forEach(t=>t.style.height='0');const v=a.map(t=>t.scrollHeight+1);a.forEach((t,i)=>t.style.height=v[i]+'px')}
+function drawSettings(){const b=$('settings');if(b.contains(document.activeElement)&&document.activeElement.matches('input:not([type=file])'))return;const s=S.settings;
+  b.innerHTML=`<h3 style="margin-top:0"><label for="s-theme">Theme</label></h3><select id="s-theme">${Object.entries(THEMES).map(([v,t])=>`<option value="${v}"${v===(S.theme||'')?' selected':''}>${t}</option>`).join('')}</select>`+(WEB?`<h3>This week’s program</h3>${loader()}<h3>Backup</h3><p class="small">Your programs and changes are only on this device. ${S.backup?`Last backup: ${esc(new Date(S.backup).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))}.`:'No backup yet.'} To restore one, choose its file above.</p><div class="acts"><button data-act="backup">Save a backup</button></div>`:'')+`<h3>Meeting</h3><form data-set><label>Meeting starts<input type="time" id="s-start" value="${esc(s.start)}"></label><label>Length in minutes<input type="number" id="s-minutes" min="10" max="180" value="${esc(s.minutes)}"></label><label>Minutes to keep for the closing hymn and prayer<input type="number" id="s-reserve" min="0" max="30" value="${esc(s.reserve)}"></label><label>Minutes the sacrament usually takes<input type="number" id="s-sacrament" min="5" max="30" value="${esc(s.sacrament||12)}"></label></form><p class="small">The time plan also allows about 4 minutes for each hymn and less than a minute for each announcement.</p>${Object.keys(s.words||{}).length?`<h3>Wording saved for every week</h3>${Object.entries(s.words).map(([w,t])=>`<p><b>${esc(WORDS[w]||w)}:</b> ${esc(t.replace(/\{(\w+)\}/g,(m,n)=>`[${({ann:'announcements',list:'names',lineup:'who is next',pray:'who is praying'})[n]||n}]`))}</p><div class="acts"><button data-act="forget" data-w="${esc(w)}">Go back to the original wording</button></div>`).join('')}`:''}<div class="acts"><button data-act="restart">Clear check marks</button><button data-act="discard">Discard my changes</button><button data-act="blank">Start a blank program</button></div>`}
+
+/* ---- actions ---- */
+function toast(msg,does='undo',label='Undo'){$('toast').innerHTML=`<span>${esc(msg)}</span>${does?`<button data-act="${does}">${label}</button>`:''}`;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,8000)}
+const show=id=>{const e=id&&document.getElementById('r-'+id);e?.scrollIntoView({block:e.offsetHeight>innerHeight*.6?'start':'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const draw=()=>{render.force=true;render()};
+const later=k=>setTimeout(()=>{const f=document.getElementById('k-'+k);f?.scrollIntoView({block:'center'});f?.focus()});
+const uid=()=>'new-'+Date.now().toString(36);
+const SAFE=['lock','size','open','tick','next','biz','report']; // all that works while the text is locked
+const saveSettings=()=>{S.settings.at=Date.now();keep();pending.add('settings/main');flush()};
+let lastWords=null;
+const ACT={
+  async paste(){let t='';try{t=await navigator.clipboard.readText()}catch{toast('Tap the box below the button and paste there.','');return}toast(bringIn(t),'');draw()},
+  async backup(){const f=new File([JSON.stringify({savedAt:new Date().toISOString(),programs:S.programs,live:S.live,settings:S.settings})],`sacrament-program-backup-${iso(new Date())}.json`,{type:'application/json'});
+    try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
+    catch(e){if(e.name!=='AbortError')toast('The backup couldn’t be saved.','');return}
+    S.backup=Date.now();keep();draw()},
+  goto(d){setTimeout(()=>{const e=document.getElementById(d.to);e?.scrollIntoView({block:e.offsetHeight>innerHeight*.6?'start':'center'});if(field(e))e.focus()})},
+  weekly(d){const z=PARTS[d.k],text=live().set?.[d.k]?.v;if(!z||!text)return;const g=learn(text,z,prog());if(g.miss){toast(g.miss,'');return}
+    lastWords={date:S.date,words:{...S.settings.words},k:d.k,old:live().set[d.k]};S.settings={...S.settings,words:{...S.settings.words,[z.w]:g.t}};saveSettings();if(fill(g.t,z.v)===text.trim())change(l=>{delete l.set[d.k]});toast('Saved for every week.','unweekly')},
+  unweekly(){const w=lastWords;$('toast').hidden=true;if(!w)return;lastWords=null;S.settings={...S.settings,words:w.words};saveSettings();if(w.date===S.date)change(l=>{l.set[w.k]=w.old})},
+  forget(d){lastWords=null;const w={...S.settings.words};delete w[d.w];S.settings={...S.settings,words:w};saveSettings()},
+  bring(d){const h=held().find(x=>x.tag===d.tag);if(h)act(l=>{(l.add[h.c]??=[]).push({id:uid(),action:h.b.action,name:h.b.name,calling:h.b.calling||'',note:'',from:h.tag})})},
+  drop(d){act(l=>{l.heldOff[d.tag]=1});toast('Taken off the list.')},
+  report(){const t=[`Business, ${long(S.date)}`,...report(prog(),live()).map(x=>`${x[0]}: ${x[1]}`)].join('\n');const old=()=>{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();return ok},done=ok=>toast(ok?'Copied.':'Couldn’t copy. Select the list and copy it by hand.','');
+    if(old())done(true);else Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>done(true),()=>done(false))},
+  lock(){const e=scrollY>200&&[...document.querySelectorAll('#app .row')].find(x=>x.getBoundingClientRect().bottom>innerHeight*.4),top=e&&e.getBoundingClientRect().top;
+    S.lock=locked()?null:S.date;S.arrange=false;$('settings').hidden=true;$('setbtn').setAttribute('aria-expanded',false);$('toast').hidden=true;keep();
+    if(e)queueMicrotask(()=>{const n=document.getElementById(e.id);if(n)scrollBy({top:n.getBoundingClientRect().top-top,behavior:'instant'})})},
+  pose(d){act(l=>{if(l.set[d.k])delete l.set[d.k];else l.set[d.k]={v:'off',was:''}})},
+  open(d){S.open[d.id]=!S.open[d.id]},
+  tick(d){act(l=>{if(l.done[d.id])delete l.done[d.id];else l.done[d.id]=Date.now()});delete S.open[d.id]},
+  next(){const c=current(prog(),live());if(!c)return;act(l=>{l.done[c.id]=Date.now()});delete S.open[c.id];setTimeout(()=>show(current(prog(),live())?.id))},
+  biz(d){act(l=>{if(d.v)l.biz[d.id]=d.v;else delete l.biz[d.id]})},
+  aloud(d){const a=prog().announcements.find(x=>x.id===d.id),b=spot(compose(live()),`announcements/${d.id}/aloud`)?.aloud!==false,v=a.aloud===false;act(l=>{const k=`announcements/${d.id}/aloud`;if(v===b)delete l.set[k];else l.set[k]={v,was:b}})},
+  settle(d){act(l=>{l.set[`order/${d.id}/note`]={v:'',was:spot(compose(l),`order/${d.id}/note`)?.note??''}})},
+  take(d){act(l=>{delete l.set[d.k]})},
+  size(d){S.size=Math.min(30,Math.max(16,S.size+2*d.d));keep()},
+  arrange(){S.arrange=!S.arrange},
+  settings(){const b=$('settings');b.hidden=!b.hidden;$('setbtn').setAttribute('aria-expanded',!b.hidden)},
+  add(d){const id=uid(),ids=prog().order.map(x=>x.id),k=prog().order.findLastIndex(y=>y.kind==='hymn');ids.splice(k<0?ids.length:k,0,id);
+    act(l=>{(l.add.order??=[]).push({id,kind:d.v,label:KINDS[d.v],title:'',value:''});l.sort.order=ids});later(`order/${id}/${d.v==='hymn'||d.v==='music'?'title':d.v==='other'?'label':'value'}`)},
+  addbiz(d){const id=uid();act(l=>{(l.add[d.c]??=[]).push({id,action:d.v,name:'',calling:'',note:''})});later(`${d.c}/${id}/name`)},
+  move(d){const a=prog()[d.c],i=a.findIndex(x=>x.id===d.id);let j=i+ +d.d;const g=x=>d.c==='announcements'?x.group||'Ward':'';while(a[j]&&g(a[j])!==g(a[i]))j+= +d.d;if(!a[j])return;const ids=a.map(x=>x.id);[ids[i],ids[j]]=[ids[j],ids[i]];act(l=>{l.sort[d.c]=ids})},
+  remove(d){act(l=>{l.gone[d.c+'/'+d.id]=1});toast('Removed.')},
+  restart(){act(l=>{l.done={}});toast('Check marks cleared.')},
+  discard(){act(l=>{for(const k of['set','add','gone','sort','notes','heldOff'])l[k]={};l.lines=[];if(S.programs[S.date])l.useImport=true});toast('Your changes were discarded.')},
+  useimport(){act(l=>{l.useImport=true;for(const k of['set','add','gone','sort'])l[k]={}});toast('Showing the bulletin.')},
+  undo(){const u=past.pop();if(u){S.date=u[0];S.live[u[0]]={...u[1],at:Date.now()};keep();pending.add('live/'+u[0]);flush()}$('toast').hidden=true},
+  blank(){const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);while(S.programs[iso(d)]||S.live[iso(d)]?.program)d.setDate(d.getDate()+7);S.date=iso(d);const o=(kind,label)=>({kind,label,title:'',value:''});
+    change(l=>{l.program=norm({ward:Object.values(S.programs).at(-1)?.ward||'',leaders:['Presiding','Conducting','Chorister','Organist'].map(role=>({role,name:''})),order:[o('hymn','Opening Hymn'),o('prayer','Invocation'),o('business','Ward Business'),o('stake','Stake Business'),o('hymn','Sacrament Hymn'),o('sacrament','Administration of the Sacrament'),o('speaker','Speaker'),o('speaker','Speaker'),o('hymn','Closing Hymn'),o('prayer','Benediction')]});l.done={}})}
+};
+addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){if(locked()&&e.target.matches('textarea'))toast('Text is locked.','lock','Unlock');return}if(locked()&&!SAFE.includes(b.dataset.act))return;ACT[b.dataset.act](b.dataset);draw()});
+addEventListener('mousedown',e=>{if(locked()&&e.target.matches?.('textarea'))e.preventDefault()});
+addEventListener('submit',e=>e.preventDefault());
+const field=t=>t?.matches?.('textarea[data-k]:not([readonly])');
+addEventListener('focusin',e=>{if(field(e.target))before=[clone(live()),e.target.value,e.target]});
+addEventListener('input',e=>{const t=e.target;if(t.matches?.('.imp')){if(parse(t.value)||e.inputType==='insertFromPaste'){const m=bringIn(t.value);t.value='';t.blur();toast(m,'');draw()}return}if(!field(t))return;if(t.hasAttribute('data-one')&&t.value.includes('\n'))t.value=t.value.replace(/\n+/g,' ');fit(t);put(t.dataset.k,t.value,t.dataset.def);tick();wait=true});
+addEventListener('focusout',e=>{if(field(e.target)&&before?.[2]===e.target){if(before[1]!==e.target.value)mark(before[0]);before=null}settleSoon()});
+addEventListener('keydown',e=>{const t=e.target;if(!field(t)||e.key!=='Enter'||e.isComposing||!t.hasAttribute('data-one'))return;e.preventDefault();
+  if(t.dataset.k.startsWith('lines/')){const a=[...document.querySelectorAll('.lines textarea')],n=a[a.indexOf(t)+1];if(n){n.focus();return}}t.blur()});
+let soon=0;const settleSoon=()=>{clearTimeout(soon);soon=setTimeout(()=>{if(wait)render()},120)};
+addEventListener('pointerdown',()=>{down=true},true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{down=false;settleSoon()},true);
+addEventListener('change',e=>{const t=e.target;
+  if(t.matches?.('[data-file]')){t.files[0]?.text().then(x=>{toast(bringIn(x),'');draw()},()=>toast('That file couldn’t be opened.',''));return}
+  if(t.id==='s-theme'){S.theme=t.value;keep();look()}
+  else if(t.id==='date'){S.date=t.value;S.open={};draw()}
+  else if(t.dataset.add){if(t.value){ACT.addbiz({c:t.dataset.add,v:t.value});draw()}}
+  else if(t.dataset.sel){const k=t.dataset.sel,b=spot(compose(live()),k)?.action??'';act(l=>{if(t.value===b)delete l.set[k];else l.set[k]={v:t.value,was:b};delete l.biz[cut(k)[1]]});draw()}
+  else if(t.closest('[data-set]')){const n=(id,a,b,d)=>{const v=Math.round($(id).value);return v>=a&&v<=b&&$(id).value!==''?v:d};S.settings={...S.settings,sacrament:n('s-sacrament',5,30,S.settings.sacrament||12),start:$('s-start').value||S.settings.start,minutes:n('s-minutes',10,180,S.settings.minutes),reserve:n('s-reserve',0,30,S.settings.reserve),at:Date.now()};keep();pending.add('settings/main');flush();tick()}});
+let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;fit()}});document.fonts?.ready.then(()=>fit());document.fonts?.addEventListener?.('loadingdone',()=>fit());
+
+/* ---- start ---- */
+async function connect(){
+  const slow=setTimeout(()=>{loaded=true;status();render()},10000);
+  try{db=window.claude?.use?await claude.use('db'):null}catch{db=null}
+  if(!db){clearTimeout(slow);loaded=true;status();render();return}
+  const bad=()=>{loaded=true;$('status').textContent='Could not load the latest program. Showing the copy saved on this device.';render()};
+  db.collection('programs').onSnapshot(s=>{if(!s.docs.length&&s.metadata?.fromCache)return;clearTimeout(slow);const n={};for(const d of s.docs)if(/^\d{4}-\d\d-\d\d$/.test(d.id))n[d.id]=clone(d.data());S.programs=n;loaded=true;keep();status();render()},bad);
+  db.collection('live').onSnapshot(s=>{const seen={};for(const d of s.docs){const v=clone(d.data());seen[d.id]=v.at||0;if((v.at||0)>(S.live[d.id]?.at||0))S.live[d.id]=v}
+    if(!s.metadata?.fromCache){ready=true;for(const k in S.live)if((S.live[k].at||0)>(seen[k]??-1)&&!pending.has('live/'+k)&&!saving)pending.add('live/'+k);if(!saveT||!field(document.activeElement))flush()}
+    keep();render()},bad);
+  db.doc('settings/main').onSnapshot(d=>{const v=d.exists&&d.data();if(v&&(v.at||0)>=(S.settings.at||0)){S.settings={...S.settings,...clone(v)};keep();render()}else if((S.settings.at||0)>(v?.at||0)&&!d.metadata?.fromCache){pending.add('settings/main');flush()}},()=>{});
+}
+let lock;const awake=async()=>{try{if(document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();awake();tick()});
+function start(d){d=d||{};if(d.date)S.date=d.date;if(d.open)S.open=d.open;if(d.arrange)S.arrange=true;window.claude?.hot?.snapshot?.(()=>({date:S.date,open:S.open,arrange:S.arrange}));render();connect();awake();setInterval(tick,5000)}
+if(WEB){navigator.storage?.persist?.().catch(()=>{});if(isSecureContext)navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
